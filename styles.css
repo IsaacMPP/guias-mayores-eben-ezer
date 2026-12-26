@@ -53,6 +53,122 @@ body.locked {
 }
 
 /* =====================================================================
+   BARRA DE PROGRESO CINEMATOGRÁFICA + CEREMONIA DE SELLADO
+   ===================================================================== */
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 95;
+  background: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3879E0 0%, #F5C451 65%, #FFF4C8 100%);
+  box-shadow: 0 0 12px rgba(245, 196, 81, 0.85);
+  transform-origin: left;
+}
+
+.seal-ceremony {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, rgba(16, 40, 92, 0.92), rgba(4, 9, 20, 0.98) 72%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.38s var(--ease-out);
+}
+
+.seal-ceremony.active {
+  opacity: 1;
+}
+
+.seal-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 240, 190, 0.55), transparent 60%);
+  animation: sealFlashAnim 1.1s var(--ease-out) both;
+}
+
+@keyframes sealFlashAnim {
+  0% { opacity: 0; transform: scale(0.5); }
+  22% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+.seal-core {
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: sealStamp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sealStamp {
+  0% { opacity: 0; transform: scale(1.75); }
+  65% { opacity: 1; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.seal-ring {
+  position: absolute;
+  top: -18px;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 196, 81, 0.72);
+  box-shadow: 0 0 38px rgba(245, 196, 81, 0.45);
+  animation: sealRingExpand 1.2s var(--ease-out) both;
+}
+
+@keyframes sealRingExpand {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+.seal-badge {
+  width: 146px;
+  height: auto;
+  margin-bottom: 1.1rem;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 26px rgba(245, 196, 81, 0.55));
+}
+
+.seal-kicker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  color: var(--emerald);
+  margin-bottom: 0.35rem;
+}
+
+.seal-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF0BE 55%, #DFA229 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.seal-sub {
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+  letter-spacing: 0.18em;
+  color: var(--gold-light);
+}
+
+/* =====================================================================
    NEBULOSA CONTINUA GLOBAL (FLUYE SIN CORTES EN TODA LA PÁGINA)
    ===================================================================== */
 .cosmic-backdrop {
@@ -680,15 +796,16 @@ main {
   align-items: center;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.45rem 1.05rem;
+  gap: 0.45rem;
+  max-width: 92vw;
+  padding: 0.42rem 0.95rem;
   border-radius: 999px;
   border: 1px solid rgba(245, 196, 81, 0.36);
   background: rgba(6, 15, 36, 0.68);
   backdrop-filter: blur(10px);
-  font-size: 0.76rem;
+  font-size: clamp(0.66rem, 2.3vw, 0.76rem);
   font-weight: 700;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--gold-light);
   margin-bottom: 1.7rem;
@@ -876,11 +993,18 @@ main {
   font-size: clamp(2.45rem, 7.6vw, 5.2rem);
   font-weight: 900;
   letter-spacing: 0.06em;
-  background: linear-gradient(180deg, #FFFFFF 8%, #FFF0BE 58%, #DFA229 100%);
+  background: linear-gradient(110deg, #FFFFFF 12%, #FFF0BE 44%, #DFA229 58%, #FFF6D6 72%, #F5C451 100%);
+  background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.68));
+  animation: goldShimmerText 7s ease-in-out infinite;
+}
+
+@keyframes goldShimmerText {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
 }
 
 .title-line-2 {
@@ -1055,6 +1179,95 @@ body.revealed .reveal-hero:nth-child(8) { animation-delay: 0.58s; }
 .reveal-up.in-view {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* =====================================================================
+   ESCENA TRÁILER: EXPLORADOR CON LINTERNA + TEXTO QUE SE ENCIENDE AL SCROLL
+   ===================================================================== */
+.trailer-section {
+  position: relative;
+  min-height: 78svh;
+  display: flex;
+  align-items: center;
+  padding: clamp(5rem, 11vw, 8.5rem) 0;
+}
+
+.trailer-media-mask {
+  position: absolute;
+  inset: -40px 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.trailer-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% center;
+  filter: brightness(0.76) contrast(1.06) saturate(1.1);
+}
+
+.trailer-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(4, 9, 20, 0.88) 0%, rgba(4, 9, 20, 0.62) 48%, rgba(4, 9, 20, 0.18) 100%),
+    linear-gradient(180deg, rgba(4, 9, 20, 0.55) 0%, transparent 25%, transparent 75%, rgba(4, 9, 20, 0.7) 100%);
+  pointer-events: none;
+}
+
+.trailer-copy {
+  max-width: 650px;
+}
+
+.scroll-lit-quote {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.4vw, 3.15rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.8rem;
+}
+
+.scroll-lit-quote span,
+.scroll-lit-quote strong {
+  display: inline;
+  color: rgba(255, 255, 255, 0.22);
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+
+.scroll-lit-quote span.lit {
+  color: #FFFFFF;
+  text-shadow: 0 4px 22px rgba(56, 121, 224, 0.35);
+}
+
+.scroll-lit-quote .lit-gold.lit {
+  color: var(--gold);
+  text-shadow: 0 0 26px rgba(245, 196, 81, 0.65);
+}
+
+.trailer-pillars {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: 0.62rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 196, 81, 0.34);
+  background: rgba(6, 14, 34, 0.65);
+  backdrop-filter: blur(10px);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--gold-light);
+}
+
+.trailer-pillars i {
+  font-style: normal;
+  color: var(--gold);
 }
 
 /* =====================================================================

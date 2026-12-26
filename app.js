@@ -33,6 +33,9 @@
       this.playing = false;
       this.fadeTimer = null;
       this.audioEl = null;
+      this.analyser = null;
+      this.freqData = null;
+      this.mediaConnected = false;
       this.trackUrl = (CFG.audio && CFG.audio.trackUrl) ? CFG.audio.trackUrl.trim() : "";
       this.targetVol = Math.max(0.05, Math.min(1, CFG.audio?.volume ?? 0.55));
       this.startAt = Math.max(0, Number(CFG.audio?.startAtSeconds || 0));
@@ -109,14 +112,48 @@
         };
 
         if (this.audioEl.readyState >= 1 || this.startAt === 0) {
+          this.attachAnalyser();
           beginPlay();
         } else {
-          this.audioEl.addEventListener("loadedmetadata", beginPlay, { once: true });
+          this.audioEl.addEventListener("loadedmetadata", () => {
+            this.attachAnalyser();
+            beginPlay();
+          }, { once: true });
           this.audioEl.load();
         }
         return;
       }
       this.startSynthPad();
+    }
+
+    attachAnalyser() {
+      if (this.mediaConnected || !this.audioEl) return;
+      try {
+        this.init();
+        if (!this.ctx) return;
+        const src = this.ctx.createMediaElementSource(this.audioEl);
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 64;
+        this.analyser.smoothingTimeConstant = 0.82;
+        src.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+        this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+        this.mediaConnected = true;
+      } catch (_) {
+        this.analyser = null;
+      }
+    }
+
+    getBeatEnergy() {
+      if (!this.playing) return 0;
+      if (this.analyser && this.freqData) {
+        this.analyser.getByteFrequencyData(this.freqData);
+        // Promedio de graves (primeras 6 bandas) para pulso musical suave
+        let sum = 0;
+        for (let i = 0; i < 6; i++) sum += this.freqData[i];
+        return (sum / (6 * 255));
+      }
+      return 0;
     }
 
     startSynthPad() {
@@ -262,6 +299,9 @@
   let embers = [];
   let bursts = [];
   let shockwaves = [];
+  let shootingStars = [];
+  let pointerTrails = [];
+  let nextMeteorAt = 2400;
   let warpBoost = 0; // Impulso 3D warp al abrir la invitación o aceptar el desafío
   let camX = 0;
   let camY = 0;
@@ -419,6 +459,61 @@
       fxCtx.fill();
     }
 
+    // Estrellas fugaces doradas cruzando el cielo
+    if (ts > nextMeteorAt) {
+      nextMeteorAt = ts + 3800 + Math.random() * 4200;
+      const startX = Math.random() * W * 0.85 + W * 0.1;
+      const startY = Math.random() * H * 0.35;
+      const speed = 13 + Math.random() * 7;
+      shootingStars.push({
+        x: startX,
+        y: startY,
+        vx: -speed * 0.85,
+        vy: speed * 0.45,
+        len: 90 + Math.random() * 65,
+        life: 1
+      });
+    }
+
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const m = shootingStars[i];
+      m.x += m.vx;
+      m.y += m.vy;
+      m.life -= 0.022;
+      if (m.life <= 0) {
+        shootingStars.splice(i, 1);
+        continue;
+      }
+      const tailX = m.x - m.vx * (m.len / 14);
+      const tailY = m.y - m.vy * (m.len / 14);
+      const grad = fxCtx.createLinearGradient(m.x, m.y, tailX, tailY);
+      grad.addColorStop(0, `rgba(255, 248, 220, ${(m.life * 0.95).toFixed(3)})`);
+      grad.addColorStop(0.35, `rgba(245, 196, 81, ${(m.life * 0.65).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(245, 196, 81, 0)");
+      fxCtx.strokeStyle = grad;
+      fxCtx.lineWidth = 2.2;
+      fxCtx.beginPath();
+      fxCtx.moveTo(m.x, m.y);
+      fxCtx.lineTo(tailX, tailY);
+      fxCtx.stroke();
+    }
+
+    // Estela interactiva de micro-chispas doradas al mover cursor/dedo
+    for (let i = pointerTrails.length - 1; i >= 0; i--) {
+      const p = pointerTrails[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.alpha -= 0.032;
+      if (p.alpha <= 0) {
+        pointerTrails.splice(i, 1);
+        continue;
+      }
+      fxCtx.fillStyle = `rgba(255, 232, 160, ${p.alpha.toFixed(3)})`;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+
     // Ondas expansivas de luz
     for (let i = shockwaves.length - 1; i >= 0; i--) {
       const sw = shockwaves[i];
@@ -530,6 +625,10 @@
 
   function setupParallaxAndReveal() {
     const topbar = document.getElementById("topbar");
+    const progressBar = document.getElementById("scroll-progress-bar");
+    const audioPulseRing = document.getElementById("audio-pulse-ring");
+    const litQuote = document.getElementById("scroll-lit-quote");
+    const litWords = litQuote ? Array.from(litQuote.querySelectorAll("span, strong")) : [];
     const parallaxLayers = Array.from(document.querySelectorAll("[data-parallax-speed]"));
     const emblemCard = document.getElementById("emblem-3d-card");
 
@@ -537,10 +636,24 @@
     let targetMY = 0;
     let smoothMX = 0;
     let smoothMY = 0;
+    let lastTrailTs = 0;
 
     window.addEventListener("pointermove", (e) => {
       targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
       targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
+
+      const now = performance.now();
+      if (now - lastTrailTs > 38 && pointerTrails.length < 36) {
+        lastTrailTs = now;
+        pointerTrails.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: -0.4 - Math.random() * 0.7,
+          r: Math.random() * 1.9 + 0.8,
+          alpha: 0.72
+        });
+      }
     }, { passive: true });
 
     window.addEventListener("deviceorientation", (e) => {
@@ -561,6 +674,24 @@
       const scrollY = window.scrollY || 0;
       if (topbar) topbar.classList.toggle("scrolled", scrollY > 40);
 
+      // Barra de progreso dorada cinematográfica
+      if (progressBar) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (scrollY / maxScroll) * 100));
+        progressBar.style.width = `${pct.toFixed(2)}%`;
+      }
+
+      // Encendido palabra por palabra al bajar por la escena Tráiler
+      if (litQuote && litWords.length > 0) {
+        const rect = litQuote.getBoundingClientRect();
+        const prog = (window.innerHeight * 0.86 - rect.top) / (window.innerHeight * 0.58);
+        const clamped = Math.max(0, Math.min(1, prog));
+        const litCount = Math.ceil(clamped * litWords.length);
+        for (let i = 0; i < litWords.length; i++) {
+          litWords[i].classList.toggle("lit", i < litCount);
+        }
+      }
+
       smoothMX += (targetMX - smoothMX) * 0.075;
       smoothMY += (targetMY - smoothMY) * 0.075;
       camX = smoothMX;
@@ -575,11 +706,21 @@
       }
 
       if (emblemCard) {
-        // Flotado + inclinación 3D combinados en un solo transform a 60fps (cero conflictos CSS)
         const floatY = Math.sin((ts || 0) * 0.0014) * 7;
         const rx = (-smoothMY * 15).toFixed(2);
         const ry = (smoothMX * 18).toFixed(2);
         emblemCard.style.transform = `translate3d(0, ${floatY.toFixed(2)}px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      }
+
+      // Halo dorado reactivo al ritmo real de Discípulo 13
+      if (audioPulseRing) {
+        const beat = audio.getBeatEnergy();
+        if (beat > 0.01) {
+          const s = 0.96 + beat * 0.34;
+          audioPulseRing.style.animation = "none";
+          audioPulseRing.style.transform = `scale(${s.toFixed(3)})`;
+          audioPulseRing.style.opacity = String(Math.min(1, 0.62 + beat * 0.55).toFixed(2));
+        }
       }
 
       requestAnimationFrame(updateParallax);
@@ -1051,19 +1192,38 @@
 
       const btn = document.getElementById("accept-challenge-btn");
       const rect = btn.getBoundingClientRect();
-      triggerWarp(34);
+      triggerWarp(48);
       triggerCelebrationBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      setTimeout(() => triggerCelebrationBurst(W * 0.28, H * 0.35), 260);
-      setTimeout(() => triggerCelebrationBurst(W * 0.72, H * 0.35), 440);
+      setTimeout(() => triggerCelebrationBurst(W * 0.28, H * 0.35), 240);
+      setTimeout(() => triggerCelebrationBurst(W * 0.72, H * 0.35), 420);
       audio.playVictoryFanfare();
+
+      // Secuencia cinematográfica rápida de sellado antes de revelar el Pase
+      const sealOverlay = document.getElementById("seal-ceremony");
+      const sealName = document.getElementById("seal-name-preview");
+      if (sealName) sealName.textContent = `${rawName.toUpperCase()} • ${(CFG.clubName || "CLUB EBEN-EZER").toUpperCase()}`;
 
       nameDisplay.textContent = rawName;
       whatsappBtn.href = buildWhatsAppUrl(rawName, rawPhone, phrase, folio);
 
-      formView.classList.add("hidden");
-      acceptedView.classList.remove("hidden");
+      const passPromise = renderAspirantPass(passCanvas, rawName, phrase, folio);
 
-      await renderAspirantPass(passCanvas, rawName, phrase, folio);
+      if (sealOverlay) {
+        sealOverlay.classList.remove("hidden");
+        requestAnimationFrame(() => sealOverlay.classList.add("active"));
+        await Promise.all([
+          passPromise,
+          new Promise((r) => setTimeout(r, 1250))
+        ]);
+        formView.classList.add("hidden");
+        acceptedView.classList.remove("hidden");
+        sealOverlay.classList.remove("active");
+        setTimeout(() => sealOverlay.classList.add("hidden"), 400);
+      } else {
+        formView.classList.add("hidden");
+        acceptedView.classList.remove("hidden");
+        await passPromise;
+      }
 
       if (navigator.canShare) {
         shareBtn.classList.remove("hidden");

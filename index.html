@@ -25,6 +25,23 @@
 </head>
 <body class="locked">
 
+  <!-- Barra de progreso dorada cinematográfica -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+  </div>
+
+  <!-- Ceremonia rápida de sellado al aceptar el desafío -->
+  <div id="seal-ceremony" class="seal-ceremony hidden" aria-hidden="true">
+    <div class="seal-flash"></div>
+    <div class="seal-core">
+      <div class="seal-ring"></div>
+      <img src="assets/logos/badge_guias_mayores.png" alt="" class="seal-badge" />
+      <p class="seal-kicker">CONVOCATORIA SELLADA</p>
+      <h2 class="seal-headline">¡DESAFÍO ACEPTADO!</h2>
+      <p class="seal-sub" id="seal-name-preview">CLUB EBEN-EZER</p>
+    </div>
+  </div>
+
   <!-- Nebulosa ambiental global continua (cero cortes entre secciones) -->
   <div class="cosmic-backdrop" aria-hidden="true">
     <div class="nebula nebula-1"></div>
@@ -131,9 +148,9 @@
           <span data-bind="eventDateText">Domingo 17 de Enero, 2027</span>
         </div>
 
-        <!-- Medallón 3D Multicapa Real con Órbita de 6 Estrellas -->
+        <!-- Medallón 3D Multicapa Real con Órbita de 6 Estrellas + Halo Reactivo a la Música -->
         <div class="hero-emblem-stage reveal-hero" id="hero-emblem-stage">
-          <div class="emblem-halo"></div>
+          <div class="emblem-halo" id="audio-pulse-ring"></div>
           <div class="emblem-3d-rig" id="emblem-3d-card">
             <!-- Capa trasera Z-: Corona de rayos -->
             <div class="emblem-layer-back" aria-hidden="true"></div>
@@ -196,6 +213,36 @@
 
     <!-- Separador astral sutil sin corte de fondo -->
     <div class="star-divider" aria-hidden="true"><span>✦</span></div>
+
+    <!-- ============================================================
+         ESCENA TRÁILER: EL LLAMADO CON EXPLORADOR + TEXTO QUE SE ENCIENDE AL SCROLL
+         ============================================================ -->
+    <section id="manifiesto" class="section trailer-section">
+      <div class="trailer-media-mask" aria-hidden="true">
+        <div class="parallax-layer trailer-bg-layer" data-parallax-speed="0.18" data-tilt-depth="14">
+          <img src="assets/images/calling_overlook_bg.jpg" alt="" class="trailer-bg-img" />
+        </div>
+        <div class="trailer-overlay"></div>
+      </div>
+
+      <div class="container trailer-inner">
+        <div class="trailer-copy">
+          <span class="section-eyebrow reveal-up">ISAÍAS 6:8 • UNA GENERACIÓN VALIENTE</span>
+          <p class="scroll-lit-quote" id="scroll-lit-quote">
+            <span>Dios</span> <span>no</span> <span>llama</span> <span>a</span> <span>los</span> <span>capacitados.</span>
+            <span>Capacita</span> <span>a</span> <span>los</span> <span>que</span> <span>hoy</span> <span>responden:</span>
+            <strong class="lit-gold">«Heme aquí, envíame a mí».</strong>
+          </p>
+          <div class="trailer-pillars reveal-up">
+            <span>FE QUE ENCIENDE</span>
+            <i>✦</i>
+            <span>LIDERAZGO REAL</span>
+            <i>✦</i>
+            <span>MISIÓN ETERNA</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ============================================================
          SECCIÓN 2: EL LLAMADO (TARJETA 3D + PROPÓSITO)
