@@ -34,11 +34,8 @@ window.INVITATION_CONFIG = {
   // PIN de acceso para los directivos del club (cámbialo al que prefieras)
   dashboardPin: "2027",
 
-  // URL de sincronización en la nube (Google Apps Script Web App):
-  // Pega aquí el enlace "https://script.google.com/macros/s/.../exec" que obtienes
-  // al publicar el archivo google-apps-script.gs en tu Google Sheet.
-  // Mientras esté vacío "", guarda y lee registros locales de prueba en este navegador.
-  backendUrl: "",
+  // URL de sincronización en la nube (Google Apps Script Web App conectado a Google Sheets):
+  backendUrl: "https://script.google.com/macros/s/AKfycbyJxraBwzOYUlnLjSbwOlf7VaaIRfVzDg2SPQ52LPCLpGo7EyHeUSxomcBNvkfqqJGwJA/exec",
 
   // Logo propio del club (opcional):
   // Si luego agregas el escudo del Club Eben-Ezer en assets/logos/logo_club_ebenezer.png,
