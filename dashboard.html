@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#040914" />
+  <title>Panel de Directivos | Aspirantes a Guías Mayores — Club Eben-Ezer</title>
+  <link rel="icon" type="image/png" href="assets/logos/badge_guias_mayores.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- PANTALLA DE ACCESO CON PIN PARA DIRECTIVOS -->
+  <section id="pin-screen" class="pin-screen">
+    <div class="pin-card">
+      <img src="assets/logos/badge_guias_mayores.png" alt="Guías Mayores" class="pin-logo" />
+      <p class="eyebrow">ACCESO RESTRINGIDO • DIRECTIVA</p>
+      <h1 class="pin-title">Panel de Control de Aspirantes</h1>
+      <p class="pin-sub">
+        <strong data-bind="clubName">Club Eben-Ezer</strong> • <span data-bind="churchName">Iglesia Adventista López Mateos</span>
+      </p>
+
+      <form id="pin-form" class="pin-form" novalidate>
+        <label for="pin-input">PIN de Directivos</label>
+        <input
+          type="password"
+          id="pin-input"
+          inputmode="numeric"
+          placeholder="Ingresa el PIN"
+          maxlength="12"
+          autocomplete="off"
+          required
+        />
+        <span id="pin-error" class="pin-error" role="alert"></span>
+        <button type="submit" class="btn-gold">Entrar al Panel</button>
+      </form>
+
+      <a href="index.html" class="back-link">← Volver a la invitación</a>
+    </div>
+  </section>
+
+  <!-- DASHBOARD PRINCIPAL -->
+  <div id="dash-app" class="dash-app hidden">
+    <header class="dash-header">
+      <div class="dash-header-inner">
+        <div class="dash-brand">
+          <img src="assets/logos/badge_guias_mayores.png" alt="Guías Mayores" />
+          <div>
+            <h1>Control de Aspirantes — <span data-bind="clubName">Club Eben-Ezer</span></h1>
+            <p><span data-bind="churchName">Iglesia Adventista López Mateos</span> • Inicio: <strong data-bind="eventDateText">Domingo 17 de Enero, 2027</strong></p>
+          </div>
+        </div>
+
+        <div class="dash-header-actions">
+          <span id="sync-badge" class="sync-badge sync-local">Modo Local</span>
+          <a href="index.html" class="btn-outline">Ver Invitación</a>
+          <button type="button" id="logout-btn" class="btn-outline">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash-main">
+      <!-- Banner informativo si aún no se conecta Google Sheets en la nube -->
+      <div id="cloud-notice" class="cloud-notice hidden">
+        <div>
+          <strong>Modo local activo (solo este dispositivo):</strong> Para recibir aquí en tiempo real los registros desde los celulares de <em>todos</em> los jóvenes, pega el enlace de tu Google Apps Script en <code>backendUrl</code> dentro de <code>config.js</code> (el archivo <code>google-apps-script.gs</code> ya viene listo en el proyecto).
+        </div>
+      </div>
+
+      <!-- Tarjetas KPI -->
+      <section class="kpi-grid" aria-label="Resumen">
+        <article class="kpi-card">
+          <span class="kpi-label">Aceptaron el Desafío</span>
+          <strong class="kpi-value" id="kpi-total">0</strong>
+          <small>Aspirantes registrados</small>
+        </article>
+        <article class="kpi-card kpi-pending">
+          <span class="kpi-label">Pendientes de Grupo</span>
+          <strong class="kpi-value" id="kpi-pending">0</strong>
+          <small>Faltan por agregar al WhatsApp</small>
+        </article>
+        <article class="kpi-card kpi-done">
+          <span class="kpi-label">Agregados al Grupo</span>
+          <strong class="kpi-value" id="kpi-added">0</strong>
+          <small>Ya están en el grupo del club</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Último Registro</span>
+          <strong class="kpi-value kpi-small" id="kpi-last">—</strong>
+          <small id="kpi-last-time">Sin registros aún</small>
+        </article>
+      </section>
+
+      <!-- Barra de herramientas -->
+      <section class="toolbar">
+        <div class="search-wrap">
+          <input type="search" id="search-input" placeholder="Buscar por nombre, teléfono o folio..." />
+        </div>
+
+        <div class="filter-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-filter="all">Todos</button>
+          <button type="button" class="tab-btn" data-filter="pending">Pendientes</button>
+          <button type="button" class="tab-btn" data-filter="added">En grupo</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" id="refresh-btn" class="btn-outline">↻ Actualizar</button>
+          <button type="button" id="copy-all-btn" class="btn-outline">Copiar números</button>
+          <button type="button" id="export-csv-btn" class="btn-gold-sm">Exportar Excel (CSV)</button>
+        </div>
+      </section>
+
+      <!-- Lista de Aspirantes -->
+      <section class="list-panel">
+        <div id="loading-state" class="empty-state hidden">Cargando lista de aspirantes...</div>
+        <div id="empty-state" class="empty-state hidden">
+          <p class="empty-title">Aún no hay aspirantes en esta vista</p>
+          <p class="empty-sub">En cuanto los jóvenes acepten el desafío en la invitación, aparecerán aquí con su nombre y WhatsApp.</p>
+        </div>
+
+        <div class="table-wrap" id="table-wrap">
+          <table class="aspirants-table">
+            <thead>
+              <tr>
+                <th>Estado</th>
+                <th>Aspirante</th>
+                <th>WhatsApp</th>
+                <th>Folio &amp; Frase</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="aspirants-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

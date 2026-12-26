@@ -919,13 +919,49 @@
   }
 
   /* =====================================================================
-     8. FLUJO INTERACTIVO DE "ACEPTO EL DESAFÍO"
+     8. FLUJO INTERACTIVO DE "ACEPTO EL DESAFÍO" + REGISTRO PARA DIRECTIVOS
      ===================================================================== */
+  const STORAGE_KEY = "ebenezer_aspirantes_v1";
+
+  function normalizePhoneDigits(raw) {
+    return String(raw || "").replace(/\D/g, "");
+  }
+
+  function saveLocalAspirant(record) {
+    try {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const existingIdx = list.findIndex((item) => item.folio === record.folio || (item.telefonoDigits && item.telefonoDigits === record.telefonoDigits));
+      if (existingIdx >= 0) {
+        list[existingIdx] = { ...list[existingIdx], ...record };
+      } else {
+        list.unshift(record);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  async function saveCloudAspirant(record) {
+    const url = (CFG.backendUrl || "").trim();
+    if (!url) return false;
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "create", record })
+      });
+      return res.ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function setupChallengeFlow() {
     const form = document.getElementById("accept-form");
     const nameInput = document.getElementById("aspirante-nombre");
+    const phoneInput = document.getElementById("aspirante-telefono");
     const phraseSelect = document.getElementById("aspirante-frase");
     const errorEl = document.getElementById("name-error");
+    const phoneErrorEl = document.getElementById("phone-error");
 
     const formView = document.getElementById("challenge-form-view");
     const acceptedView = document.getElementById("challenge-accepted-view");
@@ -941,40 +977,70 @@
     let currentAspirant = "";
     let currentFolio = "";
 
-    function generateFolio(name) {
+    function generateFolio(name, phoneDigits) {
+      const seed = `${name}|${phoneDigits}`;
       let hash = 0;
-      for (let i = 0; i < name.length; i++) {
-        hash = (hash * 31 + name.charCodeAt(i)) % 900;
+      for (let i = 0; i < seed.length; i++) {
+        hash = (hash * 31 + seed.charCodeAt(i)) % 900;
       }
       const num = String(100 + hash).padStart(3, "0");
       return `GM-EE-${CFG.seasonYear || "2027"}-${num}`;
     }
 
-    function buildWhatsAppUrl(name, phrase, folio) {
-      const phone = (CFG.whatsappNumber || "").replace(/\D/g, "");
+    function buildWhatsAppUrl(name, phone, phrase, folio) {
+      const directorPhone = (CFG.whatsappNumber || "").replace(/\D/g, "");
       const msg =
         `¡Hola! Soy *${name}* y acabo de *ACEPTAR EL DESAFÍO* de entrar como Aspirante a Guía Mayor en el *${CFG.clubName || "Club Eben-Ezer"}* (${CFG.churchName || "Iglesia López Mateos"}) este *${CFG.eventDateText || "Domingo 17 de Enero, 2027"}*. 🔥⭐\n\n` +
+        `📱 Mi WhatsApp: *${phone}*\n` +
         `💬 _"${phrase}"_\n` +
         `🪪 Folio: *${folio}*\n\n` +
-        `¡Cuenten conmigo para esta nueva temporada!`;
+        `¡Agréguenme al grupo del club, cuenten conmigo!`;
       const encoded = encodeURIComponent(msg);
-      return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+      return directorPhone ? `https://wa.me/${directorPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
     }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const rawName = (nameInput.value || "").trim();
+      const rawPhone = (phoneInput ? phoneInput.value : "").trim();
+      const phoneDigits = normalizePhoneDigits(rawPhone);
+
+      let hasError = false;
       if (rawName.length < 3) {
-        errorEl.textContent = "Por favor escribe tu nombre para emitir tu Pase Oficial.";
-        nameInput.focus();
-        return;
+        errorEl.textContent = "Por favor escribe tu nombre completo.";
+        if (!hasError) nameInput.focus();
+        hasError = true;
+      } else {
+        errorEl.textContent = "";
       }
-      errorEl.textContent = "";
+
+      if (phoneInput && phoneDigits.length < 10) {
+        if (phoneErrorEl) phoneErrorEl.textContent = "Escribe un número de WhatsApp válido (mínimo 10 dígitos).";
+        if (!hasError) phoneInput.focus();
+        hasError = true;
+      } else if (phoneErrorEl) {
+        phoneErrorEl.textContent = "";
+      }
+
+      if (hasError) return;
 
       const phrase = phraseSelect.value;
-      const folio = generateFolio(rawName);
+      const folio = generateFolio(rawName, phoneDigits);
       currentAspirant = rawName;
       currentFolio = folio;
+
+      const record = {
+        folio,
+        nombre: rawName,
+        telefono: rawPhone,
+        telefonoDigits: phoneDigits,
+        frase: phrase,
+        agregadoGrupo: false,
+        fechaRegistro: new Date().toISOString()
+      };
+
+      saveLocalAspirant(record);
+      saveCloudAspirant(record);
 
       const btn = document.getElementById("accept-challenge-btn");
       const rect = btn.getBoundingClientRect();
@@ -985,7 +1051,7 @@
       audio.playVictoryFanfare();
 
       nameDisplay.textContent = rawName;
-      whatsappBtn.href = buildWhatsAppUrl(rawName, phrase, folio);
+      whatsappBtn.href = buildWhatsAppUrl(rawName, rawPhone, phrase, folio);
 
       formView.classList.add("hidden");
       acceptedView.classList.remove("hidden");

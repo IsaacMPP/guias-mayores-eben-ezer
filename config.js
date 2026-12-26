@@ -27,6 +27,19 @@ window.INVITATION_CONFIG = {
   whatsappNumber: "",
   directorLabel: "la directiva del Club Eben-Ezer",
 
+  // Código de país por defecto para teléfonos de aspirantes (México = "52")
+  defaultCountryCode: "52",
+
+  // Dashboard de Directivos (dashboard.html):
+  // PIN de acceso para los directivos del club (cámbialo al que prefieras)
+  dashboardPin: "2027",
+
+  // URL de sincronización en la nube (Google Apps Script Web App):
+  // Pega aquí el enlace "https://script.google.com/macros/s/.../exec" que obtienes
+  // al publicar el archivo google-apps-script.gs en tu Google Sheet.
+  // Mientras esté vacío "", guarda y lee registros locales de prueba en este navegador.
+  backendUrl: "",
+
   // Logo propio del club (opcional):
   // Si luego agregas el escudo del Club Eben-Ezer en assets/logos/logo_club_ebenezer.png,
   // cambia null por "assets/logos/logo_club_ebenezer.png" y aparecerá automáticamente.
