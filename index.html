@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050B18" />
+  <title>Convocatoria Oficial | Aspirantes a Guías Mayores — Club Eben-Ezer</title>
+  <meta name="description" content="Acepta el desafío que Dios tiene para ti. Invitación especial para Aspirantes a Guías Mayores del Club Eben-Ezer, Iglesia Adventista López Mateos." />
+
+  <!-- Open Graph para que al compartir por WhatsApp se vea espectacular -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Convocatoria Oficial — Aspirantes a Guías Mayores | Club Eben-Ezer" />
+  <meta property="og:description" content="Dios tiene un llamado grande para ti. Abre tu invitación y acepta el desafío en el Club Eben-Ezer (Iglesia López Mateos)." />
+  <meta property="og:url" content="https://isaacmpp.github.io/guias-mayores-eben-ezer/" />
+  <meta property="og:image" content="https://isaacmpp.github.io/guias-mayores-eben-ezer/assets/images/hero_summit_bg.jpg" />
+
+  <link rel="icon" type="image/png" href="assets/logos/badge_guias_mayores.png" />
+
+  <!-- Fuentes Cinematográficas & Modernas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="locked">
+
+  <!-- Canvas Global de Estrellas, Partículas Doradas y Celebración -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Botón flotante de Música/Ambiente Cinematográfico -->
+  <button id="audio-toggle" class="audio-btn" type="button" aria-label="Activar o silenciar sonido ambiental" title="Sonido ambiental">
+    <span class="audio-bars" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </span>
+    <span class="audio-label">Audio</span>
+  </button>
+
+  <!-- ============================================================
+       PANTALLA DE APERTURA (TELÓN ÉPICO DE CONVOCATORIA)
+       ============================================================ -->
+  <div id="intro-gate" class="intro-gate" role="dialog" aria-modal="true" aria-label="Apertura de convocatoria">
+    <div class="intro-aurora" aria-hidden="true"></div>
+    <div class="intro-ring-wrap" aria-hidden="true">
+      <svg class="compass-ring slow-spin" viewBox="0 0 400 400" fill="none">
+        <circle cx="200" cy="200" r="185" stroke="url(#goldGrad1)" stroke-width="1" stroke-dasharray="4 8" opacity="0.55" />
+        <circle cx="200" cy="200" r="158" stroke="url(#goldGrad1)" stroke-width="1.2" opacity="0.35" />
+        <polygon points="200,8 206,26 194,26" fill="#F5C451" opacity="0.9" />
+        <polygon points="200,392 206,374 194,374" fill="#F5C451" opacity="0.6" />
+        <polygon points="8,200 26,194 26,206" fill="#F5C451" opacity="0.6" />
+        <polygon points="392,200 374,194 374,206" fill="#F5C451" opacity="0.6" />
+        <defs>
+          <linearGradient id="goldGrad1" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFE599" />
+            <stop offset="50%" stop-color="#D49B2A" />
+            <stop offset="100%" stop-color="#4A8FE7" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="intro-content">
+      <div class="intro-crest">
+        <div class="crest-glow"></div>
+        <img src="assets/logos/badge_guias_mayores.png" alt="Insignia Oficial de Guías Mayores" class="intro-badge-img" />
+      </div>
+
+      <p class="intro-kicker" data-bind="churchName">IGLESIA ADVENTISTA LÓPEZ MATEOS</p>
+      <h1 class="intro-title">TIENES UNA CONVOCATORIA ESPECIAL</h1>
+      <p class="intro-subtitle">
+        <strong data-bind="clubName">Club Eben-Ezer</strong> te invita a dar el siguiente paso como
+        <span>Aspirante a Guía Mayor</span>
+      </p>
+
+      <button id="open-invitation-btn" class="btn-epic btn-open" type="button">
+        <span class="btn-shine" aria-hidden="true"></span>
+        <span class="btn-text">ABRIR INVITACIÓN</span>
+        <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14" />
+        </svg>
+      </button>
+      <p class="intro-hint">Activa una experiencia visual y sonora inmersiva</p>
+    </div>
+  </div>
+
+  <!-- Barra de navegación superior sutil -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#inicio" class="brand-chip">
+        <img src="assets/logos/badge_guias_mayores.png" alt="Guías Mayores" />
+        <div class="brand-chip-text">
+          <strong data-bind="clubName">Club Eben-Ezer</strong>
+          <span data-bind="churchName">Iglesia López Mateos</span>
+        </div>
+      </a>
+      <a href="#desafio" class="topbar-cta">Aceptar el Desafío</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- ============================================================
+         SECCIÓN 1: HERO CINEMATOGRÁFICO CON PARALLAX MULTICAPA
+         ============================================================ -->
+    <section id="inicio" class="hero-section">
+      <!-- Capas Parallax -->
+      <div class="parallax-layer hero-bg-layer" data-parallax-speed="0.28" data-tilt-depth="18">
+        <img src="assets/images/hero_summit_bg.jpg" alt="" class="hero-bg-img" />
+      </div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-sunbeam" data-parallax-speed="0.16" aria-hidden="true"></div>
+
+      <!-- Geometría celestial parallax -->
+      <div class="hero-orbit-layer" data-parallax-speed="-0.12" data-tilt-depth="28" aria-hidden="true">
+        <svg class="hero-orbit-svg" viewBox="0 0 600 600" fill="none">
+          <circle cx="300" cy="300" r="275" stroke="rgba(245,196,81,0.18)" stroke-width="1" stroke-dasharray="3 9" />
+          <circle cx="300" cy="300" r="220" stroke="rgba(120,175,255,0.16)" stroke-width="1" />
+          <path d="M300 10 L306 28 L294 28 Z" fill="rgba(245,196,81,0.75)" />
+          <path d="M300 590 L306 572 L294 572 Z" fill="rgba(245,196,81,0.4)" />
+        </svg>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-pill reveal-hero">
+          <span class="pill-dot"></span>
+          <span data-bind="churchName">Iglesia Adventista López Mateos</span>
+          <span class="pill-sep">•</span>
+          <span>Temporada <strong data-bind="seasonYear">2027</strong></span>
+        </div>
+
+        <!-- Medalla 3D Interactiva de Guías Mayores -->
+        <div class="hero-emblem-stage reveal-hero" id="hero-emblem-stage">
+          <div class="emblem-halo"></div>
+          <div class="emblem-3d-card" id="emblem-3d-card">
+            <img src="assets/logos/badge_guias_mayores.png" alt="Insignia Oficial Guías Mayores" class="emblem-main-img" />
+            <div class="emblem-foil" aria-hidden="true"></div>
+          </div>
+          <!-- Escudo opcional del club si el usuario agrega logo_club_ebenezer.png -->
+          <div id="custom-club-logo-slot" class="custom-club-logo-slot hidden">
+            <img id="custom-club-logo-img" alt="Escudo Club Eben-Ezer" />
+          </div>
+        </div>
+
+        <p class="hero-pretitle reveal-hero">CONVOCATORIA OFICIAL DE ASPIRANTES</p>
+        <h1 class="hero-title reveal-hero">
+          <span class="title-line-1">GUÍAS MAYORES</span>
+          <span class="title-line-2" data-bind="clubName">CLUB EBEN-EZER</span>
+        </h1>
+
+        <p class="hero-verse reveal-hero" data-bind="clubMeaning">
+          «Hasta aquí nos ayudó Jehová» — 1 Samuel 7:12
+        </p>
+
+        <p class="hero-lead reveal-hero">
+          No es solo un uniforme ni una insignia más. Es el llamado de Dios a formarte como un
+          <strong>líder valiente, espiritual y dispuesto a servir</strong> a la nueva generación.
+        </p>
+
+        <div class="hero-actions reveal-hero">
+          <a href="#desafio" class="btn-epic">
+            <span class="btn-shine" aria-hidden="true"></span>
+            <span class="btn-text">ACEPTAR EL DESAFÍO</span>
+            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14" />
+            </svg>
+          </a>
+          <a href="#llamado" class="btn-ghost">Descubrir la Misión</a>
+        </div>
+
+        <div class="scroll-cue reveal-hero" aria-hidden="true">
+          <span>Desliza para explorar</span>
+          <div class="scroll-mouse"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECCIÓN 2: EL LLAMADO (NARRATIVA EDITORIAL + PROPÓSITO)
+         ============================================================ -->
+    <section id="llamado" class="section calling-section">
+      <div class="container">
+        <div class="calling-grid">
+          <div class="calling-visual reveal-up">
+            <div class="octa-card">
+              <div class="octa-card-glow"></div>
+              <div class="octa-top-row">
+                <img src="assets/logos/logo_ja_outlined.png" alt="Jóvenes Adventistas" class="mini-ja-logo" />
+                <span class="octa-tag">LEMA JA</span>
+              </div>
+              <blockquote class="octa-quote">
+                «El amor de Cristo me motiva»
+              </blockquote>
+              <p class="octa-sub">
+                El Guía Mayor camina primero con Jesús para luego encender el fuego en Aventureros, Conquistadores y Jóvenes.
+              </p>
+              <div class="octa-stats">
+                <div class="stat-pill">
+                  <strong>6</strong>
+                  <span>Estrellas de formación</span>
+                </div>
+                <div class="stat-pill">
+                  <strong>1</strong>
+                  <span>Misión eterna</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="calling-copy reveal-up">
+            <span class="section-eyebrow">EL PROPÓSITO DE DIOS CONTIGO</span>
+            <h2 class="section-title">¿Por qué Dios te está llamando <span>hoy</span>?</h2>
+            <p class="section-body">
+              Cada año, el <strong>Club Eben-Ezer</strong> de la <strong>Iglesia López Mateos</strong> abre sus puertas a jóvenes con un corazón dispuesto. No buscamos personas perfectas; buscamos jóvenes que respondan como Isaías: <em>«Heme aquí, envíame a mí»</em>.
+            </p>
+            <p class="section-body">
+              Ser <strong>Aspirante a Guía Mayor</strong> significa entrar a una aventura real de crecimiento espiritual, liderazgo práctico, campamentos bajo las estrellas y servicio que deja huella eterna.
+            </p>
+            <div class="verse-banner">
+              <span class="verse-ref">JOSUÉ 1:9</span>
+              <p>«Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.»</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECCIÓN 3: LAS 6 ESTRELLAS DEL GUÍA MAYOR (TARJETAS 3D)
+         ============================================================ -->
+    <section id="pilares" class="section stars-section">
+      <div class="container">
+        <div class="section-header centered reveal-up">
+          <span class="section-eyebrow">LO QUE VIVIRÁS COMO ASPIRANTE</span>
+          <h2 class="section-title">Las <span>6 Estrellas</span> de tu Aventura</h2>
+          <p class="section-subtitle">
+            Cada estrella en la insignia de Guías Mayores representa una conquista que formarás en tu carácter junto al Club Eben-Ezer.
+          </p>
+        </div>
+
+        <div class="stars-grid">
+          <article class="star-card tilt-card reveal-up" data-delay="0">
+            <div class="star-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2l2.9 6.3L22 9.2l-5 4.8 1.2 7L12 17.7 5.8 21 7 14 2 9.2l7.1-.9L12 2z" />
+              </svg>
+              <span class="star-num">01</span>
+            </div>
+            <h3>Fe Inquebrantable</h3>
+            <p>Estudio profundo de la Palabra, devocionales de poder y una relación viva y personal con Jesús.</p>
+          </article>
+
+          <article class="star-card tilt-card reveal-up" data-delay="80">
+            <div class="star-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z" />
+              </svg>
+              <span class="star-num">02</span>
+            </div>
+            <h3>Liderazgo con Propósito</h3>
+            <p>Capacitación real para dirigir, inspirar y discipular a niños, adolescentes y jóvenes de tu iglesia.</p>
+          </article>
+
+          <article class="star-card tilt-card reveal-up" data-delay="160">
+            <div class="star-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 20l7-12 4 7 3-5 4 10H3z" />
+              </svg>
+              <span class="star-num">03</span>
+            </div>
+            <h3>Aventura y Campamento</h3>
+            <p>Camporees, fogatas, orientación, nudos, caminatas y desafíos en la naturaleza que forjan carácter.</p>
+          </article>
+
+          <article class="star-card tilt-card reveal-up" data-delay="240">
+            <div class="star-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 21s-7-4.35-9.33-8.5C.9 9.3 2.5 5.5 6 5.5c2.1 0 3.5 1.2 4.3 2.3L12 9.8l1.7-2C14.5 6.7 15.9 5.5 18 5.5c3.5 0 5.1 3.8 3.33 7C19 16.65 12 21 12 21z" />
+              </svg>
+              <span class="star-num">04</span>
+            </div>
+            <h3>Servicio y Misión</h3>
+            <p>Manos listas para ayudar a la comunidad, proyectos misioneros y llevar esperanza donde más se necesita.</p>
+          </article>
+
+          <article class="star-card tilt-card reveal-up" data-delay="320">
+            <div class="star-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <span class="star-num">05</span>
+            </div>
+            <h3>Familia Eben-Ezer</h3>
+            <p>Amistades auténticas que oran contigo, celebran tus victorias y te acompañan en cada etapa.</p>
+          </article>
+
+          <article class="star-card tilt-card reveal-up" data-delay="400">
+            <div class="star-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 15l-4 6 1.5-4.5L6 13h4.5L12 8.5 13.5 13H18l-3.5 3.5L16 21l-4-6z" />
+                <circle cx="12" cy="12" r="9" opacity="0.45" />
+              </svg>
+              <span class="star-num">06</span>
+            </div>
+            <h3>Meta: Investidura</h3>
+            <p>Cada requisito cumplido te acerca al momento inolvidable de recibir tu pañuelo e insignia oficial.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECCIÓN 4: CONVOCATORIA / FECHA + PARALLAX FOGATA NOCTURNA
+         ============================================================ -->
+    <section id="convocatoria" class="section campfire-section">
+      <div class="parallax-layer campfire-bg-layer" data-parallax-speed="0.22">
+        <img src="assets/images/campfire_stars_bg.jpg" alt="" class="campfire-bg-img" />
+      </div>
+      <div class="campfire-overlay" aria-hidden="true"></div>
+
+      <div class="container campfire-inner">
+        <div class="event-panel reveal-up">
+          <span class="section-eyebrow" data-bind="eventDateLabel">PRÓXIMO INICIO DE TEMPORADA</span>
+          <h2 class="section-title">Tu Lugar Está <span>Listo</span></h2>
+          <p class="event-note" data-bind="eventAddressNote">
+            Reunión Especial de Bienvenida e Inscripción de Aspirantes
+          </p>
+
+          <div class="event-details-grid">
+            <div class="event-detail">
+              <span class="detail-icon" aria-hidden="true">📅</span>
+              <div>
+                <small>FECHA</small>
+                <strong data-bind="eventDateText">Sábado 16 de Enero, 2027</strong>
+              </div>
+            </div>
+            <div class="event-detail">
+              <span class="detail-icon" aria-hidden="true">⏰</span>
+              <div>
+                <small>HORA</small>
+                <strong data-bind="eventTimeText">4:00 PM</strong>
+              </div>
+            </div>
+            <div class="event-detail">
+              <span class="detail-icon" aria-hidden="true">📍</span>
+              <div>
+                <small>LUGAR</small>
+                <strong data-bind="eventLocationText">Iglesia Adventista López Mateos</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cuenta regresiva viva -->
+          <div class="countdown-wrap" id="countdown-wrap" aria-label="Cuenta regresiva">
+            <div class="cd-box"><span id="cd-days">00</span><small>Días</small></div>
+            <div class="cd-sep">:</div>
+            <div class="cd-box"><span id="cd-hours">00</span><small>Horas</small></div>
+            <div class="cd-sep">:</div>
+            <div class="cd-box"><span id="cd-mins">00</span><small>Min</small></div>
+            <div class="cd-sep">:</div>
+            <div class="cd-box"><span id="cd-secs">00</span><small>Seg</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECCIÓN 5: EL DESAFÍO — ACEPTACIÓN + PASE DESCARGABLE + WHATSAPP
+         ============================================================ -->
+    <section id="desafio" class="section challenge-section">
+      <div class="container">
+        <div class="challenge-card reveal-up" id="challenge-card">
+          <div class="challenge-border-glow" aria-hidden="true"></div>
+
+          <!-- ESTADO 1: FORMULARIO PARA ACEPTAR EL DESAFÍO -->
+          <div id="challenge-form-view" class="challenge-view">
+            <div class="challenge-badge-mini">
+              <img src="assets/logos/badge_guias_mayores.png" alt="Guías Mayores" />
+            </div>
+
+            <span class="section-eyebrow">TU DECISIÓN HOY</span>
+            <h2 class="challenge-title">¿Aceptas el desafío que <span>Dios</span> tiene para ti?</h2>
+            <p class="challenge-desc">
+              Escribe tu nombre para generar tu <strong>Pase Oficial de Aspirante a Guía Mayor</strong> del
+              <strong data-bind="clubName">Club Eben-Ezer</strong> y confirmar tu lugar con nosotros.
+            </p>
+
+            <form id="accept-form" class="accept-form" novalidate>
+              <div class="input-group">
+                <label for="aspirante-nombre">Tu nombre completo</label>
+                <input
+                  type="text"
+                  id="aspirante-nombre"
+                  name="nombre"
+                  placeholder="Ej. Isaac Manuel Pérez"
+                  maxlength="42"
+                  autocomplete="name"
+                  required
+                />
+                <span class="input-error" id="name-error" role="alert"></span>
+              </div>
+
+              <div class="input-group">
+                <label for="aspirante-frase">Tu motivación o promesa (opcional)</label>
+                <select id="aspirante-frase" name="frase">
+                  <option value="¡Acepto el desafío que Dios tiene para mí!">¡Acepto el desafío que Dios tiene para mí!</option>
+                  <option value="Heme aquí, Señor, envíame a mí">Heme aquí, Señor, envíame a mí</option>
+                  <option value="Listo para liderar y servir en Eben-Ezer">Listo para liderar y servir en Eben-Ezer</option>
+                  <option value="El amor de Cristo me motiva">El amor de Cristo me motiva</option>
+                </select>
+              </div>
+
+              <button type="submit" id="accept-challenge-btn" class="btn-epic btn-challenge-mega">
+                <span class="btn-shine" aria-hidden="true"></span>
+                <span class="btn-flame" aria-hidden="true">✦</span>
+                <span class="btn-text">ACEPTO EL DESAFÍO DE DIOS</span>
+                <span class="btn-flame" aria-hidden="true">✦</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- ESTADO 2: ¡DESAFÍO ACEPTADO! + PASE VISUAL DESCARGABLE + WHATSAPP -->
+          <div id="challenge-accepted-view" class="challenge-view accepted-view hidden" aria-live="polite">
+            <div class="accepted-banner">
+              <span class="accepted-check">✓</span>
+              <span>¡DESAFÍO ACEPTADO!</span>
+            </div>
+
+            <h2 class="accepted-heading">
+              ¡Bienvenido a la misión, <span id="accepted-name-display">Aspirante</span>!
+            </h2>
+            <p class="accepted-sub">
+              Tu Pase Oficial de Aspirante del <strong>Club Eben-Ezer</strong> está listo. Descárgalo para compartirlo en tus estados y confirma tu registro por WhatsApp.
+            </p>
+
+            <!-- Vista previa del Pase generado en Alta Definición -->
+            <div class="pass-showcase">
+              <div class="pass-frame">
+                <canvas id="pass-preview-canvas" width="1080" height="1920" aria-label="Pase Oficial de Aspirante a Guía Mayor"></canvas>
+              </div>
+            </div>
+
+            <div class="accepted-actions">
+              <button type="button" id="download-pass-btn" class="btn-epic btn-download">
+                <span class="btn-shine" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="btn-ico">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                </svg>
+                <span class="btn-text">DESCARGAR MI PASE (PNG)</span>
+              </button>
+
+              <a id="whatsapp-confirm-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+                <svg viewBox="0 0 24 24" fill="currentColor" class="btn-ico">
+                  <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.21-1.63a11.92 11.92 0 005.85 1.49h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.2-3.52-8.41zM12.07 21.84h-.01a9.9 9.9 0 01-5.05-1.38l-.36-.22-3.68.97.98-3.59-.24-.37a9.89 9.89 0 01-1.52-5.28c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 012.89 7c0 5.46-4.45 9.9-9.91 9.9zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+                </svg>
+                <span>CONFIRMAR POR WHATSAPP</span>
+              </a>
+
+              <button type="button" id="share-pass-btn" class="btn-ghost btn-share hidden">
+                Compartir Pase
+              </button>
+            </div>
+
+            <button type="button" id="edit-name-btn" class="text-reset-btn">
+              ← Cambiar nombre o generar otro pase
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER INSTITUCIONAL CON LOGOS OFICIALES
+       ============================================================ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-logos">
+        <img src="assets/logos/logo_iasd_white.png" alt="Iglesia Adventista del Séptimo Día" class="footer-logo footer-logo-iasd" />
+        <span class="logo-divider" aria-hidden="true"></span>
+        <img src="assets/logos/logo_ja_outlined.png" alt="Jóvenes Adventistas" class="footer-logo footer-logo-ja" />
+        <span class="logo-divider" aria-hidden="true"></span>
+        <img src="assets/logos/badge_guias_mayores.png" alt="Guías Mayores" class="footer-logo footer-logo-gm" />
+      </div>
+      <p class="footer-club">
+        <strong data-bind="clubName">Club Eben-Ezer</strong> • <span data-bind="churchName">Iglesia Adventista López Mateos</span>
+      </p>
+      <p class="footer-motto" data-bind="clubMeaning">«Hasta aquí nos ayudó Jehová» — 1 Samuel 7:12</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
