@@ -549,30 +549,37 @@
       targetMY = Math.max(-1, Math.min(1, (e.beta - 45) / 32));
     }, { passive: true });
 
-    function updateParallax() {
+    // Pre-cachear secciones para cero layout thrashing en 60fps
+    const layerItems = parallaxLayers.map((el) => ({
+      el,
+      speed: parseFloat(el.getAttribute("data-parallax-speed")) || 0,
+      tilt: parseFloat(el.getAttribute("data-tilt-depth")) || 0,
+      section: el.closest("section") || el.parentElement
+    }));
+
+    function updateParallax(ts) {
       const scrollY = window.scrollY || 0;
       if (topbar) topbar.classList.toggle("scrolled", scrollY > 40);
 
-      smoothMX += (targetMX - smoothMX) * 0.08;
-      smoothMY += (targetMY - smoothMY) * 0.08;
+      smoothMX += (targetMX - smoothMX) * 0.075;
+      smoothMY += (targetMY - smoothMY) * 0.075;
       camX = smoothMX;
       camY = smoothMY;
 
-      parallaxLayers.forEach((layer) => {
-        const speed = parseFloat(layer.getAttribute("data-parallax-speed")) || 0;
-        const tilt = parseFloat(layer.getAttribute("data-tilt-depth")) || 0;
-        const parent = layer.closest("section") || layer.parentElement;
-        const rect = parent ? parent.getBoundingClientRect() : { top: 0 };
-        const py = -rect.top * speed;
-        const tx = smoothMX * tilt;
-        const ty = smoothMY * (tilt * 0.6);
-        layer.style.transform = `translate3d(${tx.toFixed(1)}px, ${(py + ty).toFixed(1)}px, 0)`;
-      });
+      for (const item of layerItems) {
+        const top = item.section ? item.section.offsetTop - scrollY : 0;
+        const py = -top * item.speed;
+        const tx = smoothMX * item.tilt;
+        const ty = smoothMY * (item.tilt * 0.55);
+        item.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${(py + ty).toFixed(1)}px, 0)`;
+      }
 
       if (emblemCard) {
-        const rx = (-smoothMY * 18).toFixed(2);
-        const ry = (smoothMX * 22).toFixed(2);
-        emblemCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+        // Flotado + inclinación 3D combinados en un solo transform a 60fps (cero conflictos CSS)
+        const floatY = Math.sin((ts || 0) * 0.0014) * 7;
+        const rx = (-smoothMY * 15).toFixed(2);
+        const ry = (smoothMX * 18).toFixed(2);
+        emblemCard.style.transform = `translate3d(0, ${floatY.toFixed(2)}px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
       }
 
       requestAnimationFrame(updateParallax);

@@ -64,44 +64,36 @@ body.locked {
   background: radial-gradient(ellipse 120% 80% at 50% 0%, #0B1B3E 0%, #040914 68%);
 }
 
+/* Nebulosa suave sin filter:blur gigante (cero carga en GPU) */
 .nebula {
   position: absolute;
   border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.42;
-  will-change: transform;
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .nebula-1 {
-  width: 65vw;
-  height: 65vw;
-  top: -18vw;
-  left: -14vw;
-  background: radial-gradient(circle, rgba(28, 86, 196, 0.45), transparent 68%);
-  animation: nebulaDrift 18s ease-in-out infinite alternate;
+  width: 72vw;
+  height: 72vw;
+  top: -24vw;
+  left: -18vw;
+  background: radial-gradient(circle, rgba(28, 86, 196, 0.36) 0%, rgba(28, 86, 196, 0.12) 38%, transparent 68%);
 }
 
 .nebula-2 {
-  width: 58vw;
-  height: 58vw;
-  top: 32vh;
-  right: -18vw;
-  background: radial-gradient(circle, rgba(245, 196, 81, 0.16), transparent 68%);
-  animation: nebulaDrift 22s ease-in-out infinite alternate-reverse;
+  width: 64vw;
+  height: 64vw;
+  top: 28vh;
+  right: -20vw;
+  background: radial-gradient(circle, rgba(245, 196, 81, 0.15) 0%, rgba(245, 196, 81, 0.04) 40%, transparent 68%);
 }
 
 .nebula-3 {
-  width: 70vw;
-  height: 60vw;
-  bottom: -22vw;
-  left: 12vw;
-  background: radial-gradient(circle, rgba(22, 64, 152, 0.38), transparent 68%);
-  animation: nebulaDrift 25s ease-in-out infinite alternate;
-}
-
-@keyframes nebulaDrift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(4vw, -3vh, 0) scale(1.1); }
+  width: 76vw;
+  height: 64vw;
+  bottom: -24vw;
+  left: 10vw;
+  background: radial-gradient(circle, rgba(22, 64, 152, 0.32) 0%, rgba(22, 64, 152, 0.1) 40%, transparent 68%);
 }
 
 /* Canvas global 3D de estrellas, chispas y warp */
@@ -649,8 +641,7 @@ main {
   width: min(880px, 130vw);
   height: 580px;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at 50% 42%, rgba(245, 196, 81, 0.24) 0%, rgba(56, 121, 224, 0.14) 44%, transparent 72%);
-  filter: blur(28px);
+  background: radial-gradient(ellipse at 50% 42%, rgba(245, 196, 81, 0.22) 0%, rgba(56, 121, 224, 0.11) 42%, transparent 70%);
   z-index: 2;
   pointer-events: none;
 }
@@ -728,15 +719,16 @@ main {
 
 .emblem-halo {
   position: absolute;
-  width: 280px;
-  height: 280px;
+  width: 300px;
+  height: 300px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 196, 81, 0.44) 0%, rgba(28, 79, 180, 0.26) 48%, transparent 72%);
-  filter: blur(20px);
-  animation: pulseGlow 4s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(245, 196, 81, 0.38) 0%, rgba(28, 79, 180, 0.2) 45%, transparent 70%);
   pointer-events: none;
+  will-change: transform, opacity;
+  animation: pulseGlow 4s ease-in-out infinite;
 }
 
+/* Sin transition ni animation en transform aquí: app.js controla 60fps suave sin conflictos */
 .emblem-3d-rig {
   position: relative;
   width: clamp(160px, 28vw, 210px);
@@ -744,46 +736,51 @@ main {
   display: grid;
   place-items: center;
   transform-style: preserve-3d;
-  transition: transform 0.18s ease-out;
-  animation: floatBadge 5s ease-in-out infinite;
+  will-change: transform;
 }
 
 .emblem-layer-back {
   position: absolute;
-  inset: -14px;
+  inset: -16px;
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(245, 196, 81, 0.28) 20deg,
-    transparent 42deg,
-    rgba(92, 164, 255, 0.22) 85deg,
-    transparent 120deg,
-    rgba(245, 196, 81, 0.26) 170deg,
-    transparent 210deg,
-    rgba(255, 240, 190, 0.22) 270deg,
-    transparent 320deg
+    rgba(245, 196, 81, 0.22) 20deg,
+    transparent 45deg,
+    rgba(92, 164, 255, 0.16) 90deg,
+    transparent 130deg,
+    rgba(245, 196, 81, 0.2) 180deg,
+    transparent 225deg,
+    rgba(255, 240, 190, 0.16) 280deg,
+    transparent 330deg
   );
-  filter: blur(8px);
-  transform: translateZ(-34px);
-  animation: slowSpin 16s linear infinite;
+  transform: translateZ(-30px);
+  will-change: transform;
+  animation: slowSpinBack 18s linear infinite;
 }
 
-/* Aro orbital 3D inclinado con las 6 estrellas girando alrededor del medallón */
+@keyframes slowSpinBack {
+  from { transform: translateZ(-30px) rotate(0deg); }
+  to { transform: translateZ(-30px) rotate(360deg); }
+}
+
+/* Aro orbital 3D inclinado con las 6 estrellas girando suavemente en GPU */
 .emblem-orbit-3d {
   position: absolute;
   inset: -26px;
   border-radius: 50%;
   border: 1.5px solid rgba(245, 196, 81, 0.45);
-  box-shadow: 0 0 18px rgba(245, 196, 81, 0.25);
+  box-shadow: 0 0 14px rgba(245, 196, 81, 0.22);
   transform-style: preserve-3d;
-  animation: orbitMedal 12s linear infinite;
+  will-change: transform;
+  animation: orbitMedal 14s linear infinite;
   pointer-events: none;
 }
 
 @keyframes orbitMedal {
-  from { transform: rotateX(68deg) rotateY(-16deg) rotateZ(0deg); }
-  to { transform: rotateX(68deg) rotateY(-16deg) rotateZ(360deg); }
+  from { transform: rotateX(62deg) rotateY(-14deg) rotateZ(0deg); }
+  to { transform: rotateX(62deg) rotateY(-14deg) rotateZ(360deg); }
 }
 
 .orbit-star {
@@ -792,7 +789,7 @@ main {
   left: 50%;
   font-size: 13px;
   color: var(--gold-light);
-  text-shadow: 0 0 10px var(--gold), 0 0 18px rgba(245, 196, 81, 0.9);
+  text-shadow: 0 0 8px var(--gold);
 }
 .orbit-star.s1 { transform: translate(-50%, -50%) rotate(0deg) translateY(calc(clamp(160px, 28vw, 210px) * -0.62)); }
 .orbit-star.s2 { transform: translate(-50%, -50%) rotate(60deg) translateY(calc(clamp(160px, 28vw, 210px) * -0.62)); }
@@ -805,7 +802,7 @@ main {
   position: relative;
   width: 82%;
   height: 82%;
-  transform: translateZ(26px);
+  transform: translateZ(24px);
   display: grid;
   place-items: center;
 }
@@ -814,7 +811,7 @@ main {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 24px rgba(245, 196, 81, 0.35));
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.72));
 }
 
 .emblem-foil {
