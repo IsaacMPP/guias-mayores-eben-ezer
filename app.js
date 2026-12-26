@@ -34,7 +34,7 @@
       this.fadeTimer = null;
       this.audioEl = null;
       this.trackUrl = (CFG.audio && CFG.audio.trackUrl) ? CFG.audio.trackUrl.trim() : "";
-      this.targetVol = Math.max(0.05, Math.min(1, CFG.audio?.volume ?? 0.45));
+      this.targetVol = Math.max(0.05, Math.min(1, CFG.audio?.volume ?? 0.55));
       this.startAt = Math.max(0, Number(CFG.audio?.startAtSeconds || 0));
       this.didSeekStart = false;
 
@@ -81,7 +81,6 @@
     }
 
     startAmbient() {
-      // Si hay un canto tema MP3 configurado, reproducirlo con fade-in suave
       if (this.audioEl) {
         if (this.playing) return;
         const beginPlay = () => {
@@ -99,7 +98,6 @@
                 this.fadeTrackTo(this.targetVol, 1600);
               })
               .catch(() => {
-                // Si falló la carga del archivo MP3, usar respaldo cinematográfico
                 this.audioEl = null;
                 this.startSynthPad();
               });
@@ -118,7 +116,6 @@
         }
         return;
       }
-
       this.startSynthPad();
     }
 
@@ -170,7 +167,6 @@
 
     stopAmbient() {
       if (!this.playing) return;
-
       if (this.audioEl) {
         this.playing = false;
         this.updateUI();
@@ -179,7 +175,6 @@
         });
         return;
       }
-
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
       this.master.gain.cancelScheduledValues(now);
@@ -200,14 +195,13 @@
     }
 
     playRevealChime() {
-      if (this.audioEl) return; // Si hay canto tema MP3, dejamos que entre limpio sin encimarlo
+      if (this.audioEl) return;
       try {
         this.init();
         if (!this.ctx) return;
         if (this.ctx.state === "suspended") this.ctx.resume();
         const now = this.ctx.currentTime;
-        const notes = [293.66, 369.99, 440.0, 587.33];
-        notes.forEach((freq, i) => {
+        [293.66, 369.99, 440.0, 587.33].forEach((freq, i) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = "triangle";
@@ -227,20 +221,17 @@
       if (!this.playing || this.audioEl) return;
       try {
         const now = this.ctx.currentTime;
-        const chord = [293.66, 440.0, 587.33, 739.99, 880.0];
-        chord.forEach((freq, i) => {
+        [293.66, 440.0, 587.33, 739.99, 880.0].forEach((freq, i) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = i < 2 ? "sawtooth" : "triangle";
           const filter = this.ctx.createBiquadFilter();
           filter.type = "lowpass";
           filter.frequency.value = 1800;
-
           osc.frequency.setValueAtTime(freq, now + i * 0.07);
           gain.gain.setValueAtTime(0.0001, now + i * 0.07);
           gain.gain.exponentialRampToValueAtTime(0.085, now + i * 0.07 + 0.06);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 2.4);
-
           osc.connect(filter);
           filter.connect(gain);
           gain.connect(this.ctx.destination);
@@ -261,16 +252,19 @@
   const audio = new EpicAudioEngine();
 
   /* =====================================================================
-     3. MOTOR DE PARTÍCULAS ESTELARES, CHISPAS Y EXPLOSIÓN DE CELEBRACIÓN
+     3. MOTOR 3D ESTELAR (Z-DEPTH STARFIELD + WARP + CHISPAS + CELEBRACIÓN)
      ===================================================================== */
   const fxCanvas = document.getElementById("fx-canvas");
   const fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
   let W = window.innerWidth;
   let H = window.innerHeight;
-  let stars = [];
+  let stars3D = [];
   let embers = [];
   let bursts = [];
   let shockwaves = [];
+  let warpBoost = 0; // Impulso 3D warp al abrir la invitación o aceptar el desafío
+  let camX = 0;
+  let camY = 0;
 
   function resizeFx() {
     if (!fxCanvas) return;
@@ -282,51 +276,58 @@
     fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function initParticles() {
-    const starCount = W < 640 ? 45 : 85;
-    const emberCount = W < 640 ? 22 : 42;
-    stars = Array.from({ length: starCount }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      r: Math.random() * 1.5 + 0.4,
-      a: Math.random() * 0.65 + 0.15,
-      tw: Math.random() * 0.02 + 0.006,
+  function makeStar3D() {
+    return {
+      x: (Math.random() - 0.5) * 1800,
+      y: (Math.random() - 0.5) * 1800,
+      z: Math.random() * 1100 + 80,
+      hue: Math.random() > 0.35 ? 44 : 212,
       phase: Math.random() * Math.PI * 2
-    }));
+    };
+  }
+
+  function initParticles() {
+    const starCount = W < 640 ? 70 : 125;
+    const emberCount = W < 640 ? 22 : 42;
+    stars3D = Array.from({ length: starCount }, makeStar3D);
     embers = Array.from({ length: emberCount }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: Math.random() * 2.2 + 0.9,
-      vy: -(Math.random() * 0.45 + 0.18),
-      vx: (Math.random() - 0.5) * 0.25,
-      a: Math.random() * 0.55 + 0.18,
-      hue: Math.random() > 0.25 ? 43 : 212
+      r: Math.random() * 2.3 + 0.8,
+      vy: -(Math.random() * 0.48 + 0.2),
+      vx: (Math.random() - 0.5) * 0.28,
+      a: Math.random() * 0.58 + 0.2,
+      hue: Math.random() > 0.22 ? 43 : 212
     }));
+  }
+
+  function triggerWarp(strength = 36) {
+    warpBoost = Math.max(warpBoost, strength);
   }
 
   function triggerCelebrationBurst(originX, originY) {
     const cx = originX ?? W * 0.5;
     const cy = originY ?? H * 0.5;
 
-    shockwaves.push({ x: cx, y: cy, r: 10, maxR: Math.max(W, H) * 0.65, alpha: 0.9 });
+    shockwaves.push({ x: cx, y: cy, r: 10, maxR: Math.max(W, H) * 0.68, alpha: 0.92 });
     setTimeout(() => {
-      shockwaves.push({ x: cx, y: cy, r: 10, maxR: Math.max(W, H) * 0.5, alpha: 0.65 });
+      shockwaves.push({ x: cx, y: cy, r: 10, maxR: Math.max(W, H) * 0.52, alpha: 0.65 });
     }, 140);
 
     const colors = ["#FFF2BE", "#F5C451", "#E09A1F", "#5CA4FF", "#FFFFFF", "#3FE39C"];
-    const total = W < 640 ? 95 : 155;
+    const total = W < 640 ? 100 : 165;
     for (let i = 0; i < total; i++) {
       const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.35;
-      const speed = Math.random() * 9.5 + 2.8;
+      const speed = Math.random() * 10 + 3;
       bursts.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - Math.random() * 2.6,
-        size: Math.random() * 4.5 + 2.2,
+        vy: Math.sin(angle) * speed - Math.random() * 2.8,
+        size: Math.random() * 4.8 + 2.2,
         color: colors[i % colors.length],
         alpha: 1,
-        decay: Math.random() * 0.012 + 0.008,
+        decay: Math.random() * 0.011 + 0.007,
         star: i % 3 === 0,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 0.18
@@ -355,16 +356,53 @@
     if (!fxCtx) return;
     fxCtx.clearRect(0, 0, W, H);
 
-    const scrollOffset = (window.scrollY || 0) * 0.12;
+    // Proyección 3D del campo estelar (avanza hacia la cámara + responde a mouse/scroll)
+    const speedZ = 0.65 + warpBoost;
+    warpBoost *= 0.93;
+    if (warpBoost < 0.05) warpBoost = 0;
 
-    // Estrellas suaves
-    for (const s of stars) {
-      const twinkle = 0.5 + 0.5 * Math.sin(ts * s.tw * 0.05 + s.phase);
-      const sy = ((s.y - scrollOffset) % H + H) % H;
-      fxCtx.fillStyle = `rgba(255, 244, 210, ${(s.a * twinkle).toFixed(3)})`;
-      fxCtx.beginPath();
-      fxCtx.arc(s.x, sy, s.r, 0, Math.PI * 2);
-      fxCtx.fill();
+    const fov = 420;
+    const halfW = W * 0.5;
+    const halfH = H * 0.5;
+    const scrollShiftY = ((window.scrollY || 0) * 0.18) % 900;
+
+    for (const s of stars3D) {
+      const prevZ = s.z;
+      s.z -= speedZ;
+      if (s.z <= 25) {
+        s.x = (Math.random() - 0.5) * 1800;
+        s.y = (Math.random() - 0.5) * 1800;
+        s.z = 1150;
+        continue;
+      }
+
+      const scale = fov / s.z;
+      const sx = halfW + (s.x - camX * 140) * scale;
+      const sy = halfH + (s.y - camY * 110 - scrollShiftY * 0.4) * scale;
+
+      if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
+
+      const depthAlpha = Math.min(0.9, (1 - s.z / 1180) * 1.15);
+      const twinkle = 0.65 + 0.35 * Math.sin(ts * 0.002 + s.phase);
+      const radius = Math.max(0.45, Math.min(2.8, scale * 1.9));
+
+      // Estela 3D durante warp
+      if (warpBoost > 1.5) {
+        const prevScale = fov / (prevZ + warpBoost * 1.8);
+        const px = halfW + (s.x - camX * 140) * prevScale;
+        const py = halfH + (s.y - camY * 110 - scrollShiftY * 0.4) * prevScale;
+        fxCtx.strokeStyle = `hsla(${s.hue}, 95%, 82%, ${(depthAlpha * 0.7).toFixed(3)})`;
+        fxCtx.lineWidth = radius * 0.9;
+        fxCtx.beginPath();
+        fxCtx.moveTo(px, py);
+        fxCtx.lineTo(sx, sy);
+        fxCtx.stroke();
+      } else {
+        fxCtx.fillStyle = `hsla(${s.hue}, 90%, 84%, ${(depthAlpha * twinkle).toFixed(3)})`;
+        fxCtx.beginPath();
+        fxCtx.arc(sx, sy, radius, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
     }
 
     // Chispas ascendentes doradas / zafiro
@@ -381,7 +419,7 @@
       fxCtx.fill();
     }
 
-    // Ondas expansivas de aceptación
+    // Ondas expansivas de luz
     for (let i = shockwaves.length - 1; i >= 0; i--) {
       const sw = shockwaves[i];
       sw.r += (sw.maxR - sw.r) * 0.09 + 6;
@@ -391,7 +429,7 @@
         continue;
       }
       fxCtx.strokeStyle = `rgba(245, 196, 81, ${sw.alpha.toFixed(3)})`;
-      fxCtx.lineWidth = 2.5;
+      fxCtx.lineWidth = 2.6;
       fxCtx.beginPath();
       fxCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
       fxCtx.stroke();
@@ -402,7 +440,7 @@
       const b = bursts[i];
       b.x += b.vx;
       b.y += b.vy;
-      b.vy += 0.11; // gravedad sutil
+      b.vy += 0.11;
       b.vx *= 0.985;
       b.alpha -= b.decay;
       b.rot += b.vrot;
@@ -427,19 +465,36 @@
   }
 
   /* =====================================================================
-     4. TELÓN DE APERTURA (ABRIR INVITACIÓN)
+     4. TELÓN DE APERTURA 3D (ABRIR INVITACIÓN + WARP)
      ===================================================================== */
   function setupIntroGate() {
     const gate = document.getElementById("intro-gate");
     const openBtn = document.getElementById("open-invitation-btn");
+    const introCard = document.getElementById("intro-card-3d");
+
     if (!gate || !openBtn) {
       document.body.classList.remove("locked");
       document.body.classList.add("revealed");
       return;
     }
 
-    openBtn.addEventListener("click", (ev) => {
+    // Inclinación 3D en tiempo real de la tarjeta de apertura
+    if (introCard) {
+      gate.addEventListener("pointermove", (e) => {
+        const r = introCard.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        introCard.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+        introCard.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+        const rotY = Math.max(-12, Math.min(12, (x - 0.5) * 14));
+        const rotX = Math.max(-10, Math.min(10, (0.5 - y) * 12));
+        introCard.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      });
+    }
+
+    openBtn.addEventListener("click", () => {
       const rect = openBtn.getBoundingClientRect();
+      triggerWarp(44);
       triggerCelebrationBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
       audio.playRevealChime();
       audio.startAmbient();
@@ -455,8 +510,24 @@
   }
 
   /* =====================================================================
-     5. PARALLAX MULTICAPA (SCROLL + MOUSE + 3D TILT)
+     5. PARALLAX MULTICAPA + 3D TILT HOLOGRÁFICO
      ===================================================================== */
+  function attach3DTilt(card, intensity = 12) {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+      const rotY = (x - 0.5) * intensity;
+      const rotX = (0.5 - y) * intensity;
+      card.style.transform = `perspective(950px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
+    });
+    card.addEventListener("pointerleave", () => {
+      card.style.transform = "";
+    });
+  }
+
   function setupParallaxAndReveal() {
     const topbar = document.getElementById("topbar");
     const parallaxLayers = Array.from(document.querySelectorAll("[data-parallax-speed]"));
@@ -472,11 +543,10 @@
       targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
     }, { passive: true });
 
-    // Soporte sutil de giroscopio en celular
     window.addEventListener("deviceorientation", (e) => {
       if (e.gamma == null || e.beta == null) return;
-      targetMX = Math.max(-1, Math.min(1, e.gamma / 30));
-      targetMY = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
+      targetMX = Math.max(-1, Math.min(1, e.gamma / 28));
+      targetMY = Math.max(-1, Math.min(1, (e.beta - 45) / 32));
     }, { passive: true });
 
     function updateParallax() {
@@ -485,11 +555,13 @@
 
       smoothMX += (targetMX - smoothMX) * 0.08;
       smoothMY += (targetMY - smoothMY) * 0.08;
+      camX = smoothMX;
+      camY = smoothMY;
 
       parallaxLayers.forEach((layer) => {
         const speed = parseFloat(layer.getAttribute("data-parallax-speed")) || 0;
         const tilt = parseFloat(layer.getAttribute("data-tilt-depth")) || 0;
-        const parent = layer.parentElement;
+        const parent = layer.closest("section") || layer.parentElement;
         const rect = parent ? parent.getBoundingClientRect() : { top: 0 };
         const py = -rect.top * speed;
         const tx = smoothMX * tilt;
@@ -498,8 +570,8 @@
       });
 
       if (emblemCard) {
-        const rx = (-smoothMY * 12).toFixed(2);
-        const ry = (smoothMX * 14).toFixed(2);
+        const rx = (-smoothMY * 18).toFixed(2);
+        const ry = (smoothMX * 22).toFixed(2);
         emblemCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
       }
 
@@ -507,21 +579,10 @@
     }
     requestAnimationFrame(updateParallax);
 
-    // Tilt 3D interactivo para tarjetas de las 6 estrellas
+    // Tilt 3D interactivo para todas las tarjetas y el Pase 3D
     document.querySelectorAll(".tilt-card").forEach((card) => {
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
-        card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
-        const rotY = (x - 0.5) * 10;
-        const rotX = (0.5 - y) * 10;
-        card.style.transform = `perspective(800px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
-      });
-      card.addEventListener("pointerleave", () => {
-        card.style.transform = "";
-      });
+      const power = card.classList.contains("pass-holo") ? 18 : 12;
+      attach3DTilt(card, power);
     });
 
     // Scroll Reveal con IntersectionObserver
@@ -579,7 +640,7 @@
   }
 
   /* =====================================================================
-     7. GENERADOR DE PASE OFICIAL DE ASPIRANTE (1080×1920 HISTORIA HD)
+     7. GENERADOR DE PASE OFICIAL DE ASPIRANTE (1080×1920 — SOLO FECHA)
      ===================================================================== */
   function loadImageSafe(src) {
     return new Promise((resolve) => {
@@ -643,7 +704,6 @@
     canvas.width = CW;
     canvas.height = CH;
 
-    // Asegurar fuentes cargadas
     if (document.fonts && document.fonts.ready) {
       try { await document.fonts.ready; } catch (_) {}
     }
@@ -656,15 +716,13 @@
       loadImageSafe(CFG.clubCustomLogo)
     ]);
 
-    // 1. Fondo base azul noche profundo
     const baseGrad = ctx.createLinearGradient(0, 0, 0, CH);
-    baseGrad.addColorStop(0, "#050B18");
+    baseGrad.addColorStop(0, "#040914");
     baseGrad.addColorStop(0.5, "#0B1B3F");
     baseGrad.addColorStop(1, "#040812");
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, CW, CH);
 
-    // 2. Foto cinematográfica de montaña (cover)
     if (bgImg) {
       const imgRatio = bgImg.width / bgImg.height;
       const canRatio = CW / CH;
@@ -686,7 +744,6 @@
       ctx.restore();
     }
 
-    // 3. Velo de contraste y halo dorado superior
     const veil = ctx.createLinearGradient(0, 0, 0, CH);
     veil.addColorStop(0, "rgba(4, 9, 22, 0.78)");
     veil.addColorStop(0.32, "rgba(8, 20, 48, 0.48)");
@@ -702,7 +759,6 @@
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, CW, CH);
 
-    // 4. Marco doble dorado de gala
     const goldStroke = ctx.createLinearGradient(0, 0, CW, CH);
     goldStroke.addColorStop(0, "#FFF0BE");
     goldStroke.addColorStop(0.45, "#F5C451");
@@ -719,13 +775,11 @@
     drawRoundedRect(ctx, 74, 74, CW - 148, CH - 148, 34);
     ctx.stroke();
 
-    // 5. Estrellas sutiles decorativas
     for (let i = 0; i < 6; i++) {
       const x = 290 + i * 100;
       drawMiniStar(ctx, x, 148, i === 2 || i === 3 ? 11 : 8, "rgba(245, 196, 81, 0.85)");
     }
 
-    // 6. Encabezado institucional
     ctx.textAlign = "center";
     ctx.fillStyle = "#F5C451";
     ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
@@ -735,7 +789,6 @@
     ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
     ctx.fillText(`PASE OFICIAL DE ASPIRANTE • TEMPORADA ${CFG.seasonYear || "2027"}`, CW / 2, 268);
 
-    // 7. Anillo astral + Insignia Oficial de Guías Mayores
     ctx.save();
     ctx.strokeStyle = "rgba(245, 196, 81, 0.45)";
     ctx.lineWidth = 2.5;
@@ -761,7 +814,6 @@
       ctx.drawImage(clubLogo, CW - 220, 320, cw, ch);
     }
 
-    // 8. Sello "DESAFÍO ACEPTADO"
     drawRoundedRect(ctx, CW / 2 - 225, 715, 450, 62, 31);
     ctx.fillStyle = "rgba(46, 204, 135, 0.18)";
     ctx.fill();
@@ -773,12 +825,10 @@
     ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
     ctx.fillText("✓   DESAFÍO ACEPTADO", CW / 2, 756);
 
-    // 9. Títulos principales
     ctx.fillStyle = "#E6EFFC";
     ctx.font = "700 32px 'Cinzel', Georgia, serif";
     ctx.fillText("ASPIRANTE A GUÍA MAYOR", CW / 2, 855);
 
-    // 10. Nombre del Aspirante (tamaño dinámico para que siempre luzca épico)
     const cleanName = aspirantName.trim().toUpperCase();
     let nameFontSize = 74;
     ctx.font = `900 ${nameFontSize}px 'Cinzel', Georgia, serif`;
@@ -802,7 +852,6 @@
     });
     ctx.shadowBlur = 0;
 
-    // Separador dorado
     const sepY = Math.max(1055, nameY + 18);
     const lineGrad = ctx.createLinearGradient(220, sepY, 860, sepY);
     lineGrad.addColorStop(0, "rgba(245,196,81,0)");
@@ -815,7 +864,6 @@
     ctx.lineTo(860, sepY);
     ctx.stroke();
 
-    // 11. Nombre del club + frase personal
     ctx.fillStyle = "#F5C451";
     ctx.font = "800 44px 'Cinzel', Georgia, serif";
     ctx.fillText((CFG.clubName || "CLUB EBEN-EZER").toUpperCase(), CW / 2, sepY + 72);
@@ -829,7 +877,7 @@
       py += 42;
     });
 
-    // 12. Tarjeta de cita / folio
+    // Tarjeta de cita / folio (solo fecha, sin hora fija)
     const boxY = 1365;
     drawRoundedRect(ctx, 120, boxY, CW - 240, 195, 28);
     ctx.fillStyle = "rgba(7, 17, 40, 0.82)";
@@ -842,15 +890,17 @@
     ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
     ctx.fillText("INICIO DE ACTIVIDADES", CW / 2, boxY + 52);
 
+    const dateLine = CFG.eventTimeText
+      ? `${CFG.eventDateText || ""}  •  ${CFG.eventTimeText}`
+      : (CFG.eventDateText || "Domingo 17 de Enero, 2027");
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "700 30px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(`${CFG.eventDateText || ""}  •  ${CFG.eventTimeText || ""}`, CW / 2, boxY + 102);
+    ctx.font = "700 32px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(dateLine, CW / 2, boxY + 104);
 
     ctx.fillStyle = "rgba(220, 232, 250, 0.78)";
     ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(`FOLIO OFICIAL: ${folio}`, CW / 2, boxY + 154);
+    ctx.fillText(`FOLIO OFICIAL: ${folio}`, CW / 2, boxY + 156);
 
-    // 13. Pie con logos institucionales (IASD + JA)
     const footerY = 1655;
     if (iasdLogo) {
       const h = 88;
@@ -903,7 +953,7 @@
     function buildWhatsAppUrl(name, phrase, folio) {
       const phone = (CFG.whatsappNumber || "").replace(/\D/g, "");
       const msg =
-        `¡Hola! Soy *${name}* y acabo de *ACEPTAR EL DESAFÍO* de entrar como Aspirante a Guía Mayor en el *${CFG.clubName || "Club Eben-Ezer"}* (${CFG.churchName || "Iglesia López Mateos"}). 🔥⭐\n\n` +
+        `¡Hola! Soy *${name}* y acabo de *ACEPTAR EL DESAFÍO* de entrar como Aspirante a Guía Mayor en el *${CFG.clubName || "Club Eben-Ezer"}* (${CFG.churchName || "Iglesia López Mateos"}) este *${CFG.eventDateText || "Domingo 17 de Enero, 2027"}*. 🔥⭐\n\n` +
         `💬 _"${phrase}"_\n` +
         `🪪 Folio: *${folio}*\n\n` +
         `¡Cuenten conmigo para esta nueva temporada!`;
@@ -926,25 +976,22 @@
       currentAspirant = rawName;
       currentFolio = folio;
 
-      // Celebración épica inmediata
       const btn = document.getElementById("accept-challenge-btn");
       const rect = btn.getBoundingClientRect();
+      triggerWarp(34);
       triggerCelebrationBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
       setTimeout(() => triggerCelebrationBurst(W * 0.28, H * 0.35), 260);
       setTimeout(() => triggerCelebrationBurst(W * 0.72, H * 0.35), 440);
       audio.playVictoryFanfare();
 
-      // Mostrar vista aceptada
       nameDisplay.textContent = rawName;
       whatsappBtn.href = buildWhatsAppUrl(rawName, phrase, folio);
 
       formView.classList.add("hidden");
       acceptedView.classList.remove("hidden");
 
-      // Dibujar pase en alta definición
       await renderAspirantPass(passCanvas, rawName, phrase, folio);
 
-      // Mostrar botón Compartir nativo si el navegador móvil lo soporta
       if (navigator.canShare) {
         shareBtn.classList.remove("hidden");
       }
@@ -964,7 +1011,7 @@
         link.href = passCanvas.toDataURL("image/png");
         link.click();
       } catch (err) {
-        alert("Para descargar el PNG directamente, abre la página desde tu enlace web (GitHub Pages / Netlify) o un servidor local.");
+        alert("Para descargar el PNG directamente, abre la página desde tu enlace de GitHub Pages.");
       }
     });
 
