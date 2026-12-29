@@ -17,7 +17,7 @@ window.INVITATION_CONFIG = {
   eventDateLabel: "Gran Inicio de Temporada",
   eventDateText: "Domingo 17 de Enero, 2027",
   eventTimeText: "", // Vacío a propósito para no mostrar hora por si cambia
-  eventLocationText: "Iglesia Adventista López Mateos",
+  eventLocationText: "Rancho Castillo",
   eventAddressNote: "Convocatoria Especial de Bienvenida para Aspirantes a Guías Mayores",
   // Fecha ISO para la cuenta regresiva automática (Formato: YYYY-MM-DDTHH:MM:SS)
   countdownTargetISO: "2027-01-17T09:00:00-05:00",
@@ -44,7 +44,7 @@ window.INVITATION_CONFIG = {
 
   // Música de fondo (Canto Tema en MP3):
   audio: {
-    trackUrl: "assets/audio/discipulo_13.mp3",
+    trackUrl: "assets/audio/fe_en_fuego.mp3",
     startAtSeconds: 0,
     volume: 0.55,
     loop: true

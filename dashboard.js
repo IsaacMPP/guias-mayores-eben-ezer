@@ -63,7 +63,7 @@
     if (digits.length === 10 && cc) digits = cc + digits;
     const text =
       `¡Hola ${rec.nombre}! Qué alegría ver que aceptaste el desafío de entrar como Aspirante a Guía Mayor en el *${CFG.clubName || "Club Eben-Ezer"}* (${CFG.churchName || "Iglesia López Mateos"}). 🔥⭐\n\n` +
-      `Te estamos agregando al grupo oficial del club para compartirte los detalles de nuestro inicio el *${CFG.eventDateText || "Domingo 17 de Enero, 2027"}*. ¡Bienvenido(a)!`;
+      `Te estamos agregando al grupo oficial del club para compartirte los detalles de nuestro inicio el *${CFG.eventDateText || "Domingo 17 de Enero, 2027"}* en *${CFG.eventLocationText || "Rancho Castillo"}*. ¡Bienvenido(a)!`;
     return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
   }
 

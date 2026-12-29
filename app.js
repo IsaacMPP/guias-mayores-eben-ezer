@@ -1038,11 +1038,12 @@
     ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
     ctx.fillText("INICIO DE ACTIVIDADES", CW / 2, boxY + 52);
 
-    const dateLine = CFG.eventTimeText
+    const datePart = CFG.eventTimeText
       ? `${CFG.eventDateText || ""}  •  ${CFG.eventTimeText}`
       : (CFG.eventDateText || "Domingo 17 de Enero, 2027");
+    const dateLine = CFG.eventLocationText ? `${datePart}  •  ${CFG.eventLocationText}` : datePart;
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "700 32px 'Plus Jakarta Sans', sans-serif";
+    ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
     ctx.fillText(dateLine, CW / 2, boxY + 104);
 
     ctx.fillStyle = "rgba(220, 232, 250, 0.78)";
@@ -1138,7 +1139,7 @@
     function buildWhatsAppUrl(name, phone, phrase, folio) {
       const directorPhone = (CFG.whatsappNumber || "").replace(/\D/g, "");
       const msg =
-        `¡Hola! Soy *${name}* y acabo de *ACEPTAR EL DESAFÍO* de entrar como Aspirante a Guía Mayor en el *${CFG.clubName || "Club Eben-Ezer"}* (${CFG.churchName || "Iglesia López Mateos"}) este *${CFG.eventDateText || "Domingo 17 de Enero, 2027"}*. 🔥⭐\n\n` +
+        `¡Hola! Soy *${name}* y acabo de *ACEPTAR EL DESAFÍO* de entrar como Aspirante a Guía Mayor en el *${CFG.clubName || "Club Eben-Ezer"}* (${CFG.churchName || "Iglesia López Mateos"}) este *${CFG.eventDateText || "Domingo 17 de Enero, 2027"}* en *${CFG.eventLocationText || "Rancho Castillo"}*. 🔥⭐\n\n` +
         `📱 Mi WhatsApp: *${phone}*\n` +
         `💬 _"${phrase}"_\n` +
         `🪪 Folio: *${folio}*\n\n` +
