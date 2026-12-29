@@ -560,7 +560,66 @@
   }
 
   /* =====================================================================
-     4. TELÓN DE APERTURA 3D (ABRIR INVITACIÓN + WARP)
+     4. MOTOR DE GIROSCOPIO MÓVIL (iOS 13+ & ANDROID CON AUTO-CALIBRACIÓN)
+     ===================================================================== */
+  const motionState = {
+    gyroActive: false,
+    gyroPermissionAsked: false,
+    baseBeta: null,
+    baseGamma: null,
+    targetX: 0,
+    targetY: 0,
+    smoothX: 0,
+    smoothY: 0,
+    lastInputTs: 0
+  };
+
+  function handleDeviceOrientation(e) {
+    if (e.gamma == null || e.beta == null) return;
+    motionState.gyroActive = true;
+    motionState.lastInputTs = performance.now();
+
+    // Auto-calibrar la postura natural en la que el joven sostiene su celular
+    if (motionState.baseBeta === null || motionState.baseGamma === null) {
+      motionState.baseBeta = e.beta;
+      motionState.baseGamma = e.gamma;
+    } else {
+      // Re-centrado ultra lento para adaptarse si cambia de postura
+      motionState.baseBeta += (e.beta - motionState.baseBeta) * 0.008;
+      motionState.baseGamma += (e.gamma - motionState.baseGamma) * 0.008;
+    }
+
+    const dGamma = e.gamma - motionState.baseGamma;
+    const dBeta = e.beta - motionState.baseBeta;
+
+    // Sensibilidad viva y cómoda (+/- 22 grados cubren el recorrido 3D completo)
+    motionState.targetX = Math.max(-1, Math.min(1, dGamma / 22));
+    motionState.targetY = Math.max(-1, Math.min(1, dBeta / 22));
+  }
+
+  function enableGyroscopeIfAllowed() {
+    if (motionState.gyroActive) return;
+    if (typeof window.DeviceOrientationEvent === "undefined") return;
+
+    // iOS 13+ requiere requestPermission() dentro de un gesto táctil (como "ABRIR INVITACIÓN")
+    if (typeof window.DeviceOrientationEvent.requestPermission === "function") {
+      if (motionState.gyroPermissionAsked) return;
+      motionState.gyroPermissionAsked = true;
+      window.DeviceOrientationEvent.requestPermission()
+        .then((res) => {
+          if (res === "granted") {
+            window.addEventListener("deviceorientation", handleDeviceOrientation, { passive: true });
+          }
+        })
+        .catch(() => {});
+    } else {
+      // Android / navegadores estándar: se suscribe directamente
+      window.addEventListener("deviceorientation", handleDeviceOrientation, { passive: true });
+    }
+  }
+
+  /* =====================================================================
+     5. TELÓN DE APERTURA 3D (ABRIR INVITACIÓN + WARP + PERMISO GIROSCOPIO)
      ===================================================================== */
   function setupIntroGate() {
     const gate = document.getElementById("intro-gate");
@@ -573,9 +632,15 @@
       return;
     }
 
-    // Inclinación 3D en tiempo real de la tarjeta de apertura
+    // En Android activamos el giroscopio desde el primer instante en el telón
+    if (typeof window.DeviceOrientationEvent !== "undefined" && typeof window.DeviceOrientationEvent.requestPermission !== "function") {
+      window.addEventListener("deviceorientation", handleDeviceOrientation, { passive: true });
+    }
+
+    // Inclinación 3D de la tarjeta de apertura (mouse o giroscopio)
     if (introCard) {
       gate.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
         const r = introCard.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width;
         const y = (e.clientY - r.top) / r.height;
@@ -588,6 +653,9 @@
     }
 
     openBtn.addEventListener("click", () => {
+      // Solicitar permiso de giroscopio en iOS dentro del gesto del botón
+      enableGyroscopeIfAllowed();
+
       const rect = openBtn.getBoundingClientRect();
       triggerWarp(44);
       triggerCelebrationBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -605,10 +673,11 @@
   }
 
   /* =====================================================================
-     5. PARALLAX MULTICAPA + 3D TILT HOLOGRÁFICO
+     6. PARALLAX MULTICAPA + 3D TILT HOLOGRÁFICO (MOUSE + GIROSCOPIO + TOUCH)
      ===================================================================== */
   function attach3DTilt(card, intensity = 12) {
     card.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
@@ -631,19 +700,20 @@
     const litWords = litQuote ? Array.from(litQuote.querySelectorAll("span, strong")) : [];
     const parallaxLayers = Array.from(document.querySelectorAll("[data-parallax-speed]"));
     const emblemCard = document.getElementById("emblem-3d-card");
+    const tiltCards = Array.from(document.querySelectorAll(".tilt-card"));
+    const introCard = document.getElementById("intro-card-3d");
 
-    let targetMX = 0;
-    let targetMY = 0;
-    let smoothMX = 0;
-    let smoothMY = 0;
     let lastTrailTs = 0;
 
     window.addEventListener("pointermove", (e) => {
-      targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (e.pointerType !== "touch") {
+        motionState.targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+        motionState.targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+        motionState.lastInputTs = performance.now();
+      }
 
       const now = performance.now();
-      if (now - lastTrailTs > 38 && pointerTrails.length < 36) {
+      if (now - lastTrailTs > 42 && pointerTrails.length < 34) {
         lastTrailTs = now;
         pointerTrails.push({
           x: e.clientX,
@@ -656,13 +726,29 @@
       }
     }, { passive: true });
 
-    window.addEventListener("deviceorientation", (e) => {
-      if (e.gamma == null || e.beta == null) return;
-      targetMX = Math.max(-1, Math.min(1, e.gamma / 28));
-      targetMY = Math.max(-1, Math.min(1, (e.beta - 45) / 32));
+    // En celular sin giroscopio, el deslizamiento táctil también crea chispas e inclinación sutil
+    window.addEventListener("touchmove", (e) => {
+      if (!e.touches || !e.touches[0]) return;
+      const t = e.touches[0];
+      if (!motionState.gyroActive) {
+        motionState.targetX = (t.clientX / window.innerWidth - 0.5) * 1.6;
+        motionState.targetY = (t.clientY / window.innerHeight - 0.5) * 1.6;
+        motionState.lastInputTs = performance.now();
+      }
+      const now = performance.now();
+      if (now - lastTrailTs > 48 && pointerTrails.length < 28) {
+        lastTrailTs = now;
+        pointerTrails.push({
+          x: t.clientX,
+          y: t.clientY,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: -0.5 - Math.random() * 0.7,
+          r: Math.random() * 2 + 0.9,
+          alpha: 0.75
+        });
+      }
     }, { passive: true });
 
-    // Pre-cachear secciones para cero layout thrashing en 60fps
     const layerItems = parallaxLayers.map((el) => ({
       el,
       speed: parseFloat(el.getAttribute("data-parallax-speed")) || 0,
@@ -674,17 +760,15 @@
       const scrollY = window.scrollY || 0;
       if (topbar) topbar.classList.toggle("scrolled", scrollY > 40);
 
-      // Barra de progreso dorada cinematográfica
       if (progressBar) {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const pct = Math.min(100, Math.max(0, (scrollY / maxScroll) * 100));
         progressBar.style.width = `${pct.toFixed(2)}%`;
       }
 
-      // Encendido palabra por palabra al bajar por la escena Tráiler
       if (litQuote && litWords.length > 0) {
         const rect = litQuote.getBoundingClientRect();
-        const prog = (window.innerHeight * 0.86 - rect.top) / (window.innerHeight * 0.58);
+        const prog = (window.innerHeight * 0.88 - rect.top) / (window.innerHeight * 0.55);
         const clamped = Math.max(0, Math.min(1, prog));
         const litCount = Math.ceil(clamped * litWords.length);
         for (let i = 0; i < litWords.length; i++) {
@@ -692,27 +776,60 @@
         }
       }
 
-      smoothMX += (targetMX - smoothMX) * 0.075;
-      smoothMY += (targetMY - smoothMY) * 0.075;
-      camX = smoothMX;
-      camY = smoothMY;
+      // Respiración 3D orgánica si el usuario no mueve mouse ni tiene giroscopio aún
+      const idleMs = (ts || 0) - motionState.lastInputTs;
+      let goalX = motionState.targetX;
+      let goalY = motionState.targetY;
+      if (!motionState.gyroActive && idleMs > 2500) {
+        goalX = Math.sin((ts || 0) * 0.00075) * 0.35;
+        goalY = Math.cos((ts || 0) * 0.00055) * 0.25;
+      }
+
+      motionState.smoothX += (goalX - motionState.smoothX) * 0.09;
+      motionState.smoothY += (goalY - motionState.smoothY) * 0.09;
+      camX = motionState.smoothX;
+      camY = motionState.smoothY;
 
       for (const item of layerItems) {
         const top = item.section ? item.section.offsetTop - scrollY : 0;
         const py = -top * item.speed;
-        const tx = smoothMX * item.tilt;
-        const ty = smoothMY * (item.tilt * 0.55);
+        const tx = motionState.smoothX * item.tilt;
+        const ty = motionState.smoothY * (item.tilt * 0.6);
         item.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${(py + ty).toFixed(1)}px, 0)`;
       }
 
+      // Medallón 3D de Guías Mayores (mouse + giroscopio móvil)
       if (emblemCard) {
         const floatY = Math.sin((ts || 0) * 0.0014) * 7;
-        const rx = (-smoothMY * 15).toFixed(2);
-        const ry = (smoothMX * 18).toFixed(2);
+        const rx = (-motionState.smoothY * 18).toFixed(2);
+        const ry = (motionState.smoothX * 22).toFixed(2);
         emblemCard.style.transform = `translate3d(0, ${floatY.toFixed(2)}px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
       }
 
-      // Halo dorado reactivo al ritmo real de Discípulo 13
+      // Tarjeta de apertura también responde al giroscopio en móvil
+      if (introCard && motionState.gyroActive && document.body.classList.contains("locked")) {
+        const rx = (-motionState.smoothY * 12).toFixed(2);
+        const ry = (motionState.smoothX * 14).toFixed(2);
+        introCard.style.setProperty("--mx", `${(50 + motionState.smoothX * 38).toFixed(1)}%`);
+        introCard.style.setProperty("--my", `${(50 + motionState.smoothY * 38).toFixed(1)}%`);
+        introCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      }
+
+      // Cuando el giroscopio móvil está activo, inclinar también las tarjetas visibles y el Pase Holográfico 3D
+      if (motionState.gyroActive) {
+        const gx = `${(50 + motionState.smoothX * 42).toFixed(1)}%`;
+        const gy = `${(50 + motionState.smoothY * 42).toFixed(1)}%`;
+        for (const card of tiltCards) {
+          const isPass = card.classList.contains("pass-holo");
+          const mult = isPass ? 16 : 8;
+          const rx = (-motionState.smoothY * mult).toFixed(2);
+          const ry = (motionState.smoothX * mult).toFixed(2);
+          card.style.setProperty("--mx", gx);
+          card.style.setProperty("--my", gy);
+          card.style.transform = `perspective(950px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        }
+      }
+
       if (audioPulseRing) {
         const beat = audio.getBeatEnergy();
         if (beat > 0.01) {
@@ -727,8 +844,8 @@
     }
     requestAnimationFrame(updateParallax);
 
-    // Tilt 3D interactivo para todas las tarjetas y el Pase 3D
-    document.querySelectorAll(".tilt-card").forEach((card) => {
+    // Tilt 3D interactivo para escritorio (mouse)
+    tiltCards.forEach((card) => {
       const power = card.classList.contains("pass-holo") ? 18 : 12;
       attach3DTilt(card, power);
     });
